@@ -113,7 +113,7 @@ webgis-kakao-lampung/
 
 ### Opsi 1: Menjalankan di Lokal (Otomatis SQLite, Tanpa Konfigurasi DB)
 ```bash
-git clone https://github.com/<username>/webgis-kakao-lampung.git
+git clone https://github.com/SetiaDivaErlandi/webgis-kakao-lampung.git
 cd webgis-kakao-lampung
 npm start
 ```
