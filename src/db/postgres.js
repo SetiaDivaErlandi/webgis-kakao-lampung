@@ -18,15 +18,21 @@ class PostgresAdapter {
 
   async init() {
     const { Pool } = require('pg');
+    const connStr = (
+      process.env.DATABASE_URL ||
+      process.env.POSTGRES_URL ||
+      process.env.POSTGRES_PRISMA_URL ||
+      ''
+    ).trim();
     const useSsl =
       process.env.PGSSLMODE === 'disable'
         ? false
-        : process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost')
+        : connStr && !connStr.includes('localhost') && !connStr.includes('127.0.0.1')
           ? { rejectUnauthorized: false }
           : false;
 
     this.pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: connStr,
       ssl: useSsl
     });
 

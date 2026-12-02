@@ -22,7 +22,9 @@ class SqliteAdapter {
   constructor() {
     this.dbPath = process.env.SQLITE_PATH
       ? path.resolve(ROOT, process.env.SQLITE_PATH)
-      : DEFAULT_DB_PATH;
+      : process.env.VERCEL
+        ? path.join('/tmp', 'webgis_kakao.db')
+        : DEFAULT_DB_PATH;
     this.db = null;
   }
 

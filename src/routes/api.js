@@ -16,6 +16,20 @@ function sendJson(res, statusCode, payload) {
 }
 
 function readJsonBody(req) {
+  if (req.body !== undefined) {
+    if (typeof req.body === 'object' && req.body !== null) {
+      return Promise.resolve(req.body);
+    }
+    if (typeof req.body === 'string') {
+      try {
+        return Promise.resolve(req.body.trim() ? JSON.parse(req.body) : {});
+      } catch {
+        const err = new Error('Body JSON tidak valid.');
+        err.status = 400;
+        return Promise.reject(err);
+      }
+    }
+  }
   return new Promise((resolve, reject) => {
     let raw = '';
     const MAX_BYTES = 8 * 1024 * 1024; // 8 MB untuk mendukung unggah file GeoJSON poligon/titik

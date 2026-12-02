@@ -9,11 +9,20 @@ const PostgresAdapter = require('./postgres');
 
 let instance = null;
 
+function resolvePostgresUrl() {
+  return (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    ''
+  ).trim();
+}
+
 async function getDatabase() {
   if (instance) return instance;
 
-  if (process.env.DATABASE_URL && process.env.DATABASE_URL.trim() !== '') {
-    console.log('[DB] Mendeteksi DATABASE_URL -> menghubungkan ke PostgreSQL + PostGIS...');
+  if (resolvePostgresUrl() !== '') {
+    console.log('[DB] Mendeteksi PostgreSQL URL -> menghubungkan ke PostgreSQL + PostGIS...');
     instance = new PostgresAdapter();
   } else {
     console.log('[DB] DATABASE_URL tidak diset -> menggunakan database SQLite lokal...');

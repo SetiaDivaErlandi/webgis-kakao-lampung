@@ -4,7 +4,7 @@
   "description": "WebGIS Dinamis Pemetaan Kakao Rakyat, Fasilitas Solar Dryer/UPH, dan Analisis Spasial Prioritas Bantuan Provinsi Lampung (PostgreSQL+PostGIS & SQLite)",
   "main": "src/server.js",
   "engines": {
-    "node": ">=22.5.0"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node src/server.js",

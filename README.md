@@ -142,20 +142,17 @@ npm test
 
 ---
 
-## 6. Cara Deploy Hosting Online Gratis (Render + Neon/Supabase PostGIS)
+## 6. Cara Deploy Hosting Online 100% Gratis (Tanpa Kartu Kredit)
 
-Agar aplikasi dapat diakses publik dan data CRUD tersimpan permanen di database online:
+### Cara Paling Mudah: Vercel + Neon Postgres (Gratis, Tanpa Kartu Kredit)
+1. Buka [vercel.com](https://vercel.com) → **Continue with GitHub** (pilih plan **Hobby / Free**).
+2. Klik **Add New → Project** → pilih repository **`SetiaDivaErlandi/webgis-kakao-lampung`** → klik **Deploy** (konfigurasi `vercel.json` & `api/index.js` sudah siap otomatis).
+3. Untuk database PostgreSQL + PostGIS permanen, di halaman project Vercel buka tab **Storage → Create Database → Neon (Serverless Postgres, Free)** → klik **Connect** ke project → lalu klik **Redeploy**.
+4. Aplikasi langsung online di `https://webgis-kakao-lampung.vercel.app` dengan status **`PostGIS DB · 15 Kab · 7 Titik`** (tanpa *cold sleep*).
 
-1. **Buat Database PostgreSQL + PostGIS Gratis:**
-   - Daftar di [Neon.tech](https://neon.tech) atau [Supabase](https://supabase.com) → buat project baru.
-   - Salin **Connection String** (`DATABASE_URL`). (Aplikasi otomatis menjalankan `CREATE EXTENSION IF NOT EXISTS postgis`, `sql/schema_postgis.sql`, dan `sql/seed_postgis.sql` pada startup pertama!)
-2. **Deploy Web Service di Render.com:**
-   - Push repository ini ke **GitHub** (pastikan visibilitas **Public**).
-   - Masuk ke [Render.com](https://render.com) → **New + → Blueprint** (memakai file `render.yaml`) atau **Web Service** → pilih repo GitHub Anda.
-   - Tambahkan Environment Variable:
-     - `DATABASE_URL` = *(connection string PostgreSQL dari langkah 1)*
-     - `NODE_VERSION` = `22.14.0`
-   - Klik **Deploy**. Setelah live, buka `/api/health` untuk memverifikasi status `"engine": "postgis"` dan tempel URL publik di bagian atas `README.md` ini.
+### Alternatif: Render.com / Docker + Neon/Supabase PostGIS
+1. Buat database PostgreSQL + PostGIS gratis di [Neon.tech](https://neon.tech) atau [Supabase](https://supabase.com), lalu salin `DATABASE_URL`.
+2. Deploy via `render.yaml` atau `Dockerfile` dengan environment variable `DATABASE_URL` dan `NODE_VERSION=22.14.0`.
 
 ---
 
