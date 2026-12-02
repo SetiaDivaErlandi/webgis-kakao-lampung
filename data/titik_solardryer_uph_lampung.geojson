@@ -1,0 +1,159 @@
+{
+  "type": "FeatureCollection",
+  "name": "titik_solardryer_uph_lampung",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id_fasilitas": "SD-01",
+        "nama_lokasi": "Solar Dryer KTH Sido Makmur",
+        "jenis_fasilitas": "Solar Dryer",
+        "desa_pekon": "Pekon Ampai",
+        "kecamatan": "Marga Punduh",
+        "kabupaten": "Pesawaran",
+        "tahun_dibangun": 2026,
+        "status": "Aktif",
+        "sumber_referensi": "Program Hilirisasi Kakao Pemprov Lampung, OJK & PT PNM (Okt 2026)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.1775,
+          -5.6817
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id_fasilitas": "SD-02",
+        "nama_lokasi": "Solar Dryer Poktan Kakao Desa Maja",
+        "jenis_fasilitas": "Solar Dryer",
+        "desa_pekon": "Desa Maja",
+        "kecamatan": "Marga Punduh",
+        "kabupaten": "Pesawaran",
+        "tahun_dibangun": 2026,
+        "status": "Aktif",
+        "sumber_referensi": "Program Hilirisasi Kakao Pemprov Lampung, OJK & PT PNM (Okt 2026)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.1214,
+          -5.6589
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id_fasilitas": "SD-03",
+        "nama_lokasi": "Solar Dryer Poktan Kakao Desa Sidodadi",
+        "jenis_fasilitas": "Solar Dryer",
+        "desa_pekon": "Desa Sidodadi",
+        "kecamatan": "Teluk Pandan",
+        "kabupaten": "Pesawaran",
+        "tahun_dibangun": 2026,
+        "status": "Aktif",
+        "sumber_referensi": "Program Hilirisasi Kakao Pemprov Lampung, OJK & PT PNM (Okt 2026)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.2444,
+          -5.5492
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id_fasilitas": "UPH-01",
+        "nama_lokasi": "UPH Kakao Choco Jaensen",
+        "jenis_fasilitas": "UPH Kakao",
+        "desa_pekon": "Desa Sungai Langka",
+        "kecamatan": "Gedong Tataan",
+        "kabupaten": "Pesawaran",
+        "tahun_dibangun": 2020,
+        "status": "Aktif",
+        "sumber_referensi": "Hibah UPH Ditjenbun Kementan / Jurnal Valtech ITN"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.1694,
+          -5.4017
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id_fasilitas": "UPH-02",
+        "nama_lokasi": "UPH Naturlich Indonesia",
+        "jenis_fasilitas": "UPH Kakao",
+        "desa_pekon": "Desa Sungai Langka",
+        "kecamatan": "Gedong Tataan",
+        "kabupaten": "Pesawaran",
+        "tahun_dibangun": 2020,
+        "status": "Aktif",
+        "sumber_referensi": "Hibah UPH Ditjenbun Kementan / Jurnal Valtech ITN"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.171,
+          -5.4035
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id_fasilitas": "UPH-03",
+        "nama_lokasi": "Pabrik Mini Pengolahan Kakao Andan Jejama",
+        "jenis_fasilitas": "UPH Kakao",
+        "desa_pekon": "Desa Negeri Sakti",
+        "kecamatan": "Gedong Tataan",
+        "kabupaten": "Pesawaran",
+        "tahun_dibangun": 2018,
+        "status": "Historis / Nonaktif",
+        "sumber_referensi": "BUMD Pemkab Pesawaran / Repository LPPM Unila"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.1928,
+          -5.37
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id_fasilitas": "UPH-04",
+        "nama_lokasi": "Kebun Benih & Pengembangan Kakao Way Berulu (PTPN I Regional 7)",
+        "jenis_fasilitas": "UPH Kakao",
+        "desa_pekon": "Desa Bogorejo",
+        "kecamatan": "Gedong Tataan",
+        "kabupaten": "Pesawaran",
+        "tahun_dibangun": 2026,
+        "status": "Aktif",
+        "sumber_referensi": "Rilis Pengembangan & Revitalisasi Kakao PTPN I Regional 7 (Nov 2026)"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.1342,
+          -5.3835
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "webgis-kakao-lampung",
+  "version": "2.0.0",
+  "description": "WebGIS Dinamis Pemetaan Kakao Rakyat, Fasilitas Solar Dryer/UPH, dan Analisis Spasial Prioritas Bantuan Provinsi Lampung (PostgreSQL+PostGIS & SQLite)",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node scripts/test-api.js",
+    "generate-sql": "node scripts/generate-sql.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "keywords": [
+    "webgis",
+    "sig",
+    "postgis",
+    "sqlite",
+    "leaflet",
+    "qgis",
+    "kakao",
+    "lampung",
+    "solar-dryer"
+  ],
+  "author": "IK-06 — Zamzawi Lutfi, Setia Diva Erlandi & M. Adeib Syahputra",
+  "license": "MIT"
+}

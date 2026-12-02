@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Environment & Local Database Files
+.env
+.env.local
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebGIS Kakao Lampung — Pemetaan Produksi, Fasilitas &amp; Analisis Spasial Solar Dryer (IK-06)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <button id="btnToggleSidebar" class="icon-btn" title="Tampilkan/Sembunyikan Panel" aria-label="Toggle Panel">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C7 5 4 9.5 4 13.5C4 18 7.5 22 12 22C16.5 22 20 18 20 13.5C20 9.5 17 5 12 2Z" />
+          <path d="M12 2V22" />
+          <path d="M12 9L16 12" />
+          <path d="M12 13L8 16" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>WebGIS Kakao Lampung</h1>
+        <span class="brand-sub">Basis Data Spasial Dinamis · <code>EPSG:4326</code> · IK-06</span>
+      </div>
+    </div>
+
+    <!-- QGIS PRINT LAYOUT PRESETS -->
+    <nav class="preset-bar" aria-label="Pilihan Layout Peta">
+      <button class="preset-btn active" data-preset="P4" title="Prioritas Wilayah Bantuan Solar Dryer">
+        <span class="preset-tag">P4</span> Prioritas
+      </button>
+      <button class="preset-btn" data-preset="P1" title="Lokasi Administrasi &amp; Sebaran Titik">
+        <span class="preset-tag">P1</span> Administrasi
+      </button>
+      <button class="preset-btn" data-preset="P2" title="Sebaran Jenis Fasilitas UPH &amp; Solar Dryer">
+        <span class="preset-tag">P2</span> Fasilitas
+      </button>
+      <button class="preset-btn" data-preset="P3" title="Produksi Kakao Rakyat (Ton)">
+        <span class="preset-tag">P3</span> Produksi
+      </button>
+      <button class="preset-btn" data-preset="CH" title="Zonal Statistics Curah Hujan CHIRPS Jan–Sep 2026">
+        <span class="preset-tag">CH</span> Hujan 2026
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <div id="dataSourceBadge" class="status-badge live" title="Terhubung langsung ke database spasial server">
+        <span class="status-dot"></span>
+        <span id="dataSourceLabel">Menghubungkan DB...</span>
+      </div>
+      <button id="btnAddFacility" class="btn-primary-sm" title="Tambah titik fasilitas Solar Dryer / UPH baru ke database">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Tambah Titik</span>
+      </button>
+      <button id="btnOpenImportDb" class="btn-secondary-sm" title="Unggah file .geojson atau .csv langsung ke database">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <span>Impor File</span>
+      </button>
+      <button id="btnOpenInfo" class="btn-secondary-sm" title="Sumber Data Spasial, CRS &amp; Metodologi">
+        <span>Sumber Data</span>
+      </button>
+      <button id="btnPrintMap" class="icon-btn" title="Cetak Peta (Print Layout)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <polyline points="6 9 6 2 18 2 18 9" />
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+          <rect x="6" y="14" width="12" height="8" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="app-body">
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="layers" role="tab" aria-selected="true">Layer</button>
+        <button class="tab-btn" data-tab="spatial" role="tab" aria-selected="false">Spasial</button>
+        <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false">Statistik</button>
+        <button class="tab-btn" data-tab="table" role="tab" aria-selected="false">Data CRUD</button>
+      </div>
+
+      <!-- TAB 1: LAYERS & LEGEND -->
+      <div id="tab-layers" class="tab-panel active">
+        <div class="panel-section">
+          <label class="section-label" for="searchKabInput">Cari Kabupaten / Kota</label>
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="searchKabInput" type="text" placeholder="Contoh: Pesawaran, Tanggamus..." autocomplete="off" />
+            <button id="btnClearSearch" class="clear-btn hidden" title="Bersihkan">&times;</button>
+          </div>
+          <div id="searchResults" class="search-results hidden"></div>
+        </div>
+
+        <div class="panel-section map-context-card">
+          <div class="context-eyebrow" id="presetLayoutTag">Layout_P4</div>
+          <h2 id="presetTitle">Peta Prioritas Wilayah Bantuan Solar Dryer Kakao di Provinsi Lampung</h2>
+          <p id="presetDesc">Klasifikasi prioritas bantuan Solar Dryer per Kabupaten/Kota.</p>
+        </div>
+
+        <div id="contextualControls" class="panel-section hidden"></div>
+
+        <div class="panel-section">
+          <div class="section-header-row">
+            <span class="section-label">Legenda Peta</span>
+            <span class="badge-subtle" id="legendAttrTag">prioritas</span>
+          </div>
+          <div id="legendContainer" class="legend-box"></div>
+        </div>
+
+        <div class="panel-section">
+          <span class="section-label">Kontrol Layer Spasial</span>
+          <div class="layer-list">
+            <label class="layer-toggle">
+              <input type="checkbox" id="chkPolygonLayer" checked />
+              <span class="toggle-text">
+                <strong>Poligon Kab/Kota</strong>
+                <small>tabel: wilayah_kabkota (MultiPolygon)</small>
+              </span>
+            </label>
+            <div class="opacity-row">
+              <span>Transparansi Poligon</span>
+              <input type="range" id="rngPolygonOpacity" min="0.15" max="1" step="0.05" value="0.78" />
+              <span id="valPolygonOpacity" class="mono-val">78%</span>
+            </div>
+
+            <label class="layer-toggle">
+              <input type="checkbox" id="chkPointsLayer" checked />
+              <span class="toggle-text">
+                <strong>Titik Solar Dryer &amp; UPH</strong>
+                <small>tabel: fasilitas_kakao (Point CRUD)</small>
+              </span>
+            </label>
+
+            <label class="layer-toggle">
+              <input type="checkbox" id="chkCentroidsLayer" />
+              <span class="toggle-text">
+                <strong>Lingkaran Proporsional</strong>
+                <small>Centroids (prod_ton, exp 0.57)</small>
+              </span>
+            </label>
+
+            <label class="layer-toggle">
+              <input type="checkbox" id="chkLabelsLayer" checked />
+              <span class="toggle-text">
+                <strong>Label Nama Kabupaten/Kota</strong>
+                <small>nama_kab</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <span class="section-label">Filter Tampilan</span>
+          <div class="filter-group">
+            <div class="filter-title">Prioritas Bantuan</div>
+            <div class="chip-row" id="priorityFilterRow">
+              <button class="filter-chip active" data-priority="ALL">Semua</button>
+              <button class="filter-chip" data-priority="Tinggi">Tinggi</button>
+              <button class="filter-chip" data-priority="Sedang">Sedang</button>
+              <button class="filter-chip" data-priority="Rendah">Rendah</button>
+            </div>
+          </div>
+          <div class="filter-group">
+            <div class="filter-title">Jenis Fasilitas Titik</div>
+            <div class="chip-row" id="facilityFilterRow">
+              <button class="filter-chip active" data-facility="ALL">Semua</button>
+              <button class="filter-chip" data-facility="Solar Dryer">Solar Dryer</button>
+              <button class="filter-chip" data-facility="UPH Kakao">UPH Kakao</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <span class="section-label">Peta Dasar (Basemap)</span>
+          <div class="basemap-grid" id="basemapGrid">
+            <button class="basemap-btn active" data-basemap="osm">OpenStreetMap</button>
+            <button class="basemap-btn" data-basemap="cartoLight">Carto Light</button>
+            <button class="basemap-btn" data-basemap="esriSat">Citra Satelit</button>
+            <button class="basemap-btn" data-basemap="esriTopo">Topografi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SPATIAL ANALYSIS & QUERY -->
+      <div id="tab-spatial" class="tab-panel">
+        <div class="panel-section">
+          <span class="section-label">Pilih Analisis / Query Spasial</span>
+          <div class="spatial-mode-tabs">
+            <button class="spatial-mode-btn active" data-spatial="buffer">Radius / Buffer</button>
+            <button class="spatial-mode-btn" data-spatial="pip">Per Wilayah</button>
+            <button class="spatial-mode-btn" data-spatial="nearest">Terdekat</button>
+          </div>
+        </div>
+
+        <!-- SPATIAL PANE 1: BUFFER / RADIUS -->
+        <div id="spatial-buffer" class="panel-section spatial-pane active">
+          <span class="section-label">Analisis Jangkauan Radius (Buffer)</span>
+          <p class="table-hint" style="margin-bottom:8px;">
+            Hitung fasilitas &amp; wilayah Kab/Kota yang tercakup dalam radius tertentu dari titik pusat (Query <code>ST_DWithin</code> / Haversine).
+          </p>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="selBufferPreset">Ambil Pusat dari Fasilitas / Titik Cepat</label>
+              <select id="selBufferPreset">
+                <option value="">— Pilih cepat atau klik langsung di peta —</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="inpBufLat">Latitude</label>
+              <input id="inpBufLat" type="number" step="0.0001" value="-5.5000" />
+            </div>
+            <div class="form-field">
+              <label for="inpBufLon">Longitude</label>
+              <input id="inpBufLon" type="number" step="0.0001" value="105.1700" />
+            </div>
+            <div class="form-field full">
+              <label for="rngBufRadius">Radius Jangkauan: <strong id="valBufRadius">25 km</strong></label>
+              <input id="rngBufRadius" type="range" min="5" max="100" step="5" value="25" />
+            </div>
+            <div class="form-field full">
+              <label for="selBufJenis">Filter Jenis Fasilitas</label>
+              <select id="selBufJenis">
+                <option value="ALL">Semua Fasilitas (Solar Dryer &amp; UPH)</option>
+                <option value="Solar Dryer">Hanya Solar Dryer</option>
+                <option value="UPH Kakao">Hanya UPH Kakao</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="spatial-actions-row">
+            <button id="btnPickBufferPoint" class="btn-outline-sm" type="button">Klik Peta</button>
+            <button id="btnRunBuffer" class="btn-primary-sm" type="button">Jalankan Buffer</button>
+            <button id="btnClearSpatial" class="btn-outline-sm" type="button" title="Bersihkan overlay analisis">Reset</button>
+          </div>
+
+          <div id="bufferResultBox" class="spatial-result-card hidden"></div>
+        </div>
+
+        <!-- SPATIAL PANE 2: POINTS IN POLYGON / COUNT PER REGION -->
+        <div id="spatial-pip" class="panel-section spatial-pane">
+          <div class="section-header-row" style="margin-bottom:6px;">
+            <span class="section-label">Titik dalam Wilayah (Point-in-Polygon)</span>
+            <button id="btnRefreshPip" class="btn-xs" type="button">Muat Ulang</button>
+          </div>
+          <p class="table-hint" style="margin-bottom:8px;">
+            Spatial Join <code>ST_Contains(poligon, titik)</code> secara langsung dari database untuk menghitung distribusi fasilitas &amp; mendeteksi wilayah kesenjangan tinggi.
+          </p>
+          <div id="pipOverviewBox" class="spatial-kpi-row" style="margin-bottom:8px;"></div>
+          <div id="pipListBox" class="spatial-list" style="max-height:420px;"></div>
+        </div>
+
+        <!-- SPATIAL PANE 3: NEAREST FACILITY + PIP IDENTIFY -->
+        <div id="spatial-nearest" class="panel-section spatial-pane">
+          <span class="section-label">Fasilitas Terdekat &amp; Cek Wilayah</span>
+          <p class="table-hint" style="margin-bottom:8px;">
+            Klik lokasi kebun kakao di peta untuk mendeteksi Kabupaten/Kota (Point-in-Polygon) dan menemukan 3 fasilitas pengeringan terdekat beserta jaraknya.
+          </p>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="inpNearLat">Latitude Titik</label>
+              <input id="inpNearLat" type="number" step="0.0001" value="-5.4200" />
+            </div>
+            <div class="form-field">
+              <label for="inpNearLon">Longitude Titik</label>
+              <input id="inpNearLon" type="number" step="0.0001" value="104.6500" />
+            </div>
+            <div class="form-field full">
+              <label for="selNearJenis">Filter Jenis Fasilitas</label>
+              <select id="selNearJenis">
+                <option value="ALL">Semua Fasilitas</option>
+                <option value="Solar Dryer">Hanya Solar Dryer</option>
+                <option value="UPH Kakao">Hanya UPH Kakao</option>
+              </select>
+            </div>
+          </div>
+          <div class="spatial-actions-row">
+            <button id="btnPickNearestPoint" class="btn-outline-sm" type="button">Klik Titik di Peta</button>
+            <button id="btnRunNearest" class="btn-primary-sm" type="button">Cari Terdekat</button>
+            <button id="btnClearNearest" class="btn-outline-sm" type="button">Reset</button>
+          </div>
+          <div id="nearestResultBox" class="spatial-result-card hidden"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: STATISTICS & CHARTS -->
+      <div id="tab-stats" class="tab-panel">
+        <div class="panel-section">
+          <span class="section-label">Ringkasan Provinsi Lampung (Live DB)</span>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Produksi</span>
+              <strong class="kpi-value" id="kpiTotalProd">—</strong>
+              <span class="kpi-unit">Ton / Tahun</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total Luas Lahan</span>
+              <strong class="kpi-value" id="kpiTotalLuas">—</strong>
+              <span class="kpi-unit">Hektare (Ha)</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Prioritas Utama</span>
+              <strong class="kpi-value accent-red" id="kpiPriorityCount">—</strong>
+              <span class="kpi-unit" id="kpiPrioritySub">Kab / Kota</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Fasilitas Tercatat</span>
+              <strong class="kpi-value accent-green" id="kpiFacilities">—</strong>
+              <span class="kpi-unit" id="kpiFacilitiesSub">Solar Dryer &amp; UPH</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <span class="section-label">Top 8 Produksi Kakao (Ton)</span>
+          <div class="chart-wrap tall">
+            <canvas id="chartProduction"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <span class="section-label">Profil Curah Hujan Rata-rata (Jan–Sep 2026)</span>
+          <div class="chart-wrap">
+            <canvas id="chartRainfall"></canvas>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <span class="section-label">Komposisi Prioritas Bantuan</span>
+          <div class="chart-wrap compact">
+            <canvas id="chartPriority"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: DATA TABLE & CRUD -->
+      <div id="tab-table" class="tab-panel">
+        <div class="panel-section table-toolbar">
+          <div class="subtab-row">
+            <button class="subtab-btn active" data-subtab="fac">Fasilitas (<span id="countFacBadge">0</span>)</button>
+            <button class="subtab-btn" data-subtab="kab">Kab/Kota (<span id="countKabBadge">0</span>)</button>
+          </div>
+          <div class="table-toolbar-actions">
+            <button id="btnAddFacilityTable" class="btn-primary-sm" style="padding:5px 9px;font-size:11.5px;">+ Baru</button>
+            <button id="btnImportFileTable" class="btn-outline-sm" title="Impor file .geojson atau .csv ke database">Impor</button>
+            <button id="btnExportCsv" class="btn-outline-sm" title="Unduh tabel sebagai CSV">CSV</button>
+          </div>
+        </div>
+
+        <div id="subtab-fac" class="table-container active">
+          <div class="table-hint">Kelola data fasilitas dinamis (Tambah/Ubah/Hapus tersimpan di database).</div>
+          <table class="data-table" id="tableFac">
+            <thead>
+              <tr>
+                <th>Lokasi</th>
+                <th>Jenis</th>
+                <th style="text-align:right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div id="subtab-kab" class="table-container">
+          <div class="table-hint">Klik baris untuk inspeksi atau ubah data produksi &amp; curah hujan wilayah.</div>
+          <table class="data-table" id="tableKab">
+            <thead>
+              <tr>
+                <th data-sort="nama_kab">Kab/Kota</th>
+                <th data-sort="prod_ton" class="num">Prod</th>
+                <th data-sort="skor_total" class="num">Skor</th>
+                <th data-sort="prioritas">Prioritas</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAP STAGE -->
+    <main class="map-stage">
+      <div id="map"></div>
+
+      <!-- Floating Pick-Coordinate Banner -->
+      <div id="mapPickBanner" class="map-pick-banner hidden">
+        <span id="mapPickMessage">Klik lokasi di dalam Provinsi Lampung pada peta...</span>
+        <button id="btnCancelMapPick" type="button">Batal</button>
+      </div>
+
+      <!-- Floating Map Title Banner -->
+      <div class="map-title-overlay">
+        <div class="map-title-main" id="overlayMapTitle">
+          Peta Prioritas Wilayah Bantuan Solar Dryer Kakao di Provinsi Lampung
+        </div>
+        <div class="map-title-sub" id="overlayMapSource">
+          Sumber: BPS Provinsi Lampung, CHIRPS / ClimateSERV (Jan–Sep 2026), &amp; Digitasi Fasilitas Solar Dryer / UPH Kakao
+        </div>
+      </div>
+
+      <!-- North Arrow & Quick Map Actions -->
+      <div class="map-quick-tools">
+        <div class="north-arrow" title="Arah Utara (EPSG:4326)">
+          <span>U</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <polygon points="12,2 17,20 12,15 7,20" />
+          </svg>
+        </div>
+        <button id="btnResetExtent" class="map-tool-btn" title="Reset Zoom ke Provinsi Lampung">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <polyline points="3 3 3 8 8 8" />
+          </svg>
+        </button>
+        <button id="btnZoomFacilities" class="map-tool-btn" title="Zoom ke Sebaran Titik Fasilitas">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Live Coordinate Readout -->
+      <div class="coord-bar" id="coordBar">
+        <span>EPSG:4326 (WGS 84)</span>
+        <span class="coord-sep">|</span>
+        <span id="coordText">Lat: -4.8500, Lon: 104.9500</span>
+      </div>
+
+      <!-- RIGHT FEATURE INSPECTOR DRAWER -->
+      <aside id="inspectorDrawer" class="inspector-drawer hidden" aria-label="Detail Wilayah Terpilih">
+        <div class="inspector-header">
+          <div>
+            <span class="inspector-code" id="inspKode">1809</span>
+            <h3 id="inspNama">Kabupaten Pesawaran</h3>
+          </div>
+          <button id="btnCloseInspector" class="icon-btn" title="Tutup Detail">&times;</button>
+        </div>
+        <div class="inspector-body">
+          <div class="insp-badge-row">
+            <span id="inspPrioritasBadge" class="priority-pill">Prioritas Sedang</span>
+            <span class="score-chip">Skor Total: <strong id="inspSkor">1,90</strong></span>
+          </div>
+
+          <div class="inspector-actions-bar">
+            <button id="btnEditKabFromInsp" class="btn-outline-sm" type="button">Edit Data Wilayah</button>
+            <button id="btnAddFacInKab" class="btn-primary-sm" type="button">+ Tambah Titik</button>
+          </div>
+
+          <div class="insp-metrics">
+            <div class="insp-metric">
+              <span>Produksi Kakao</span>
+              <strong id="inspProd">—</strong>
+            </div>
+            <div class="insp-metric">
+              <span>Luas Lahan</span>
+              <strong id="inspLuas">—</strong>
+            </div>
+            <div class="insp-metric">
+              <span>Produktivitas</span>
+              <strong id="inspProduktiv">—</strong>
+            </div>
+            <div class="insp-metric">
+              <span>Curah Hujan Rata-rata</span>
+              <strong id="inspChRata">—</strong>
+            </div>
+            <div class="insp-metric">
+              <span>Fasilitas (Spasial)</span>
+              <strong id="inspNumPoints">—</strong>
+            </div>
+            <div class="insp-metric">
+              <span>Klasifikasi BPS</span>
+              <strong id="inspNamaAsli" class="small-val">—</strong>
+            </div>
+          </div>
+
+          <div class="insp-chart-block">
+            <div class="section-label">Curah Hujan Bulanan 2026 (mm)</div>
+            <div class="chart-wrap mini">
+              <canvas id="chartInspectorRain"></canvas>
+            </div>
+          </div>
+
+          <div class="insp-facilities-block" id="inspFacilitiesBlock">
+            <div class="section-label">Fasilitas di Wilayah Ini</div>
+            <div id="inspFacilitiesList" class="insp-fac-list"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL 1: TAMBAH / EDIT FASILITAS (CRUD DINAMIS) -->
+  <div id="facilityModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="facilityModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="facilityModalTitle">Tambah Titik Fasilitas Baru</h2>
+          <p>Data disimpan langsung ke database spasial dan otomatis memperbarui hitungan titik serta skor prioritas wilayah.</p>
+        </div>
+        <button id="btnCloseFacilityModal" class="icon-btn" title="Tutup">&times;</button>
+      </div>
+      <form id="facilityForm" class="modal-body">
+        <input type="hidden" id="facEditId" value="" />
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="facNama">Nama Lokasi Fasilitas *</label>
+            <input id="facNama" type="text" required placeholder="Contoh: Solar Dryer Poktan Tunas Harapan" />
+          </div>
+
+          <div class="form-field">
+            <label for="facJenis">Jenis Fasilitas *</label>
+            <select id="facJenis" required>
+              <option value="Solar Dryer">Solar Dryer</option>
+              <option value="UPH Kakao">UPH Kakao</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="facKode">ID Fasilitas (opsional)</label>
+            <input id="facKode" type="text" placeholder="Otomatis: SD-04 / UPH-05" />
+          </div>
+
+          <div class="form-field">
+            <label for="facLat">Latitude (EPSG:4326) *</label>
+            <input id="facLat" type="number" step="0.000001" required placeholder="-5.420000" />
+          </div>
+
+          <div class="form-field">
+            <label for="facLon">Longitude (EPSG:4326) *</label>
+            <input id="facLon" type="number" step="0.000001" required placeholder="104.650000" />
+          </div>
+
+          <div class="form-field full">
+            <div id="facCoordStatus" class="coord-detect-box">
+              <span>Klik "Pilih di Peta" atau isi Lat/Lon untuk validasi otomatis wilayah Lampung.</span>
+              <button id="btnPickFacilityCoord" class="btn-outline-sm" type="button">Pilih di Peta</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="facDesa">Desa / Pekon</label>
+            <input id="facDesa" type="text" placeholder="Contoh: Pekon Kota Agung" />
+          </div>
+
+          <div class="form-field">
+            <label for="facKec">Kecamatan</label>
+            <input id="facKec" type="text" placeholder="Contoh: Kota Agung" />
+          </div>
+
+          <div class="form-field">
+            <label for="facTahun">Tahun Dibangun</label>
+            <input id="facTahun" type="number" min="1990" max="2035" value="2026" />
+          </div>
+
+          <div class="form-field">
+            <label for="facStatus">Status Operasional</label>
+            <select id="facStatus">
+              <option value="Aktif">Aktif</option>
+              <option value="Rencana / Usulan">Rencana / Usulan</option>
+              <option value="Historis / Nonaktif">Historis / Nonaktif</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="facKapasitas">Kapasitas (kg/batch)</label>
+            <input id="facKapasitas" type="number" min="0" step="10" placeholder="500" />
+          </div>
+
+          <div class="form-field">
+            <label for="facSumber">Sumber Data / Referensi</label>
+            <input id="facSumber" type="text" placeholder="Survei Lapangan / Dinas Perkebunan" />
+          </div>
+
+          <div class="form-field full">
+            <label for="facCatatan">Catatan Tambahan</label>
+            <textarea id="facCatatan" rows="2" placeholder="Informasi kondisi bangunan, kelompok tani pengelola, dll."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding:12px 0 0 0; margin-top:4px;">
+          <button id="btnCancelFacilityModal" class="btn-outline-sm" type="button">Batal</button>
+          <button id="btnSaveFacility" class="btn-primary-sm" type="submit">Simpan ke Database</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EDIT DATA WILAYAH KABUPATEN -->
+  <div id="kabModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="kabModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="kabModalTitle">Edit Data Wilayah Kabupaten</h2>
+          <p id="kabModalSub">Perubahan data produksi, luas lahan, atau curah hujan akan menghitung ulang skor prioritas secara otomatis di database.</p>
+        </div>
+        <button id="btnCloseKabModal" class="icon-btn" title="Tutup">&times;</button>
+      </div>
+      <form id="kabForm" class="modal-body">
+        <input type="hidden" id="kabEditKode" value="" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="kabProdTon">Produksi Kakao (Ton)</label>
+            <input id="kabProdTon" type="number" min="0" step="1" required />
+          </div>
+          <div class="form-field">
+            <label for="kabLuasHa">Luas Lahan (Ha)</label>
+            <input id="kabLuasHa" type="number" min="0" step="1" required />
+          </div>
+          <div class="form-field full">
+            <label for="kabChRata">Curah Hujan Rata-rata (mm/bulan)</label>
+            <input id="kabChRata" type="number" min="0" step="0.1" required />
+          </div>
+        </div>
+        <div class="modal-tip">
+          <strong>Rumus Otomatis:</strong> Skor = 0,45&times;Produksi + 0,35&times;Curah Hujan + 0,20&times;Ketersediaan Fasilitas. Kategori Prioritas diperbarui seketika.
+        </div>
+        <div class="modal-footer" style="padding:12px 0 0 0;">
+          <button id="btnCancelKabModal" class="btn-outline-sm" type="button">Batal</button>
+          <button type="submit" class="btn-primary-sm">Perbarui Database</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: INFO, SUMBER DATA SPASIAL & METODOLOGI -->
+  <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="infoModalTitle">Sumber Data Spasial, CRS &amp; Metodologi</h2>
+          <p>WebGIS Pemetaan Kakao Rakyat, Fasilitas Solar Dryer/UPH, dan Prioritas Bantuan Provinsi Lampung (IK-06)</p>
+        </div>
+        <button id="btnCloseInfoModal" class="icon-btn" title="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-source-list">
+          <div class="info-source-item">
+            <strong>Sistem Referensi Koordinat &amp; Geometri</strong>
+            Proyeksi: <code>EPSG:4326 (WGS 84)</code> · Batas Administrasi: <code>MultiPolygon</code> (15 Kab/Kota Provinsi Lampung) · Fasilitas: <code>Point</code> (Solar Dryer &amp; UPH Kakao).
+          </div>
+          <div class="info-source-item">
+            <strong>1. Data Produksi &amp; Luas Lahan Kakao Rakyat (2023)</strong>
+            Badan Pusat Statistik (BPS) Provinsi Lampung &amp; Satu Data Lampung — Dinas Perkebunan Provinsi Lampung (Statistik Perkebunan Kakao per Kab/Kota 2019–2023).
+          </div>
+          <div class="info-source-item">
+            <strong>2. Data Curah Hujan Bulanan (Januari–September 2026)</strong>
+            CHIRPS / ClimateSERV (<code>ch_2026_01.tif</code> s.d. <code>ch_2026_09.tif</code>), diolah menggunakan Zonal Statistics per Kabupaten/Kota di QGIS (<code>KAKAO_LAMPUNG_06.qgz</code>).
+          </div>
+          <div class="info-source-item">
+            <strong>3. Data Titik Fasilitas Solar Dryer &amp; UPH Kakao</strong>
+            Program Hilirisasi Kakao Pemprov Lampung, OJK &amp; PT PNM (2026); Hibah UPH Ditjenbun Kementan / Jurnal Valtech ITN; BUMD Pemkab Pesawaran / Repository LPPM Unila; Rilis Revitalisasi Kakao PTPN I Regional 7 (2026); serta pembaruan dinamis via WebGIS.
+          </div>
+          <div class="info-source-item">
+            <strong>Engine Database Aktif</strong>
+            <span id="infoDbEngineText">Memuat informasi database...</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="section-label" style="display:block;margin-bottom:6px;">Metodologi Pembobotan Prioritas (Weighted Overlay)</span>
+          <div class="formula-box">
+Skor Total = 0.45 × Skor_Produksi + 0.35 × Skor_Hujan + 0.20 × Skor_Fasilitas
+• Produksi (ton): ≤1000 → 1 | 1001–4000 → 2 | &gt;4000 → 3
+• Curah Hujan (mm/bln): &lt;200 → 1 | 200–250 → 2 | &gt;250 → 3
+• Fasilitas (NUMPOINTS): 0 titik → 3 | 1–3 titik → 2 | ≥4 titik → 1
+• Prioritas: ≥2.35 Tinggi | 1.70–2.34 Sedang | &lt;1.70 Rendah
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding:12px 0 0 0;">
+          <button id="btnResetDatabase" class="btn-danger-sm" type="button">Reset ke Data Awal QGIS</button>
+          <button id="btnOkInfoModal" class="btn-primary-sm" type="button">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: IMPOR FILE GEOJSON / CSV KE DATABASE -->
+  <div id="importDbModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="importDbTitle">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="importDbTitle">Impor File Data Baru ke Database (.geojson / .csv)</h2>
+          <p>Unggah file data baru dari QGIS atau Excel/CSV. Data akan divalidasi secara spasial dan disimpan permanen ke database (tetap ada walau halaman di-refresh).</p>
+        </div>
+        <button id="btnCloseImportDbModal" class="icon-btn" title="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="selImportTarget">Target Tabel Database</label>
+            <select id="selImportTarget">
+              <option value="facilities">Titik Fasilitas (Solar Dryer / UPH Kakao)</option>
+              <option value="kabupaten">Data Wilayah Kabupaten (Produksi / Luas / Hujan)</option>
+            </select>
+          </div>
+          <div class="form-field" id="importModeWrap">
+            <label for="selImportMode">Mode Impor Fasilitas</label>
+            <select id="selImportMode">
+              <option value="append">Tambahkan ke Data Existing (Append / Update ID sama)</option>
+              <option value="replace">Ganti Seluruh Data Fasilitas (Replace)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="drop-slot">
+          <div class="drop-slot-info">
+            <strong>Pilih File .geojson atau .csv</strong>
+            <small id="importFileHint">Format Fasilitas: GeoJSON Point atau CSV berkolom <code>nama_lokasi, jenis_fasilitas, latitude, longitude, desa_pekon, kecamatan, tahun_dibangun, status</code>.</small>
+          </div>
+          <input type="file" id="fileInputImportDb" accept=".geojson,.json,.csv" />
+          <div class="file-status" id="statusFileImportDb">Belum ada file dipilih</div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnDownloadSampleCsv" class="btn-outline-sm" type="button">Unduh Template CSV</button>
+          <button id="btnDownloadSampleGeoJson" class="btn-outline-sm" type="button">Unduh Template GeoJSON</button>
+        </div>
+
+        <div id="importDbResultBox" class="modal-tip hidden"></div>
+
+        <div class="modal-footer" style="padding:12px 0 0 0;">
+          <button id="btnCancelImportDb" class="btn-outline-sm" type="button">Tutup</button>
+          <button id="btnSubmitImportDb" class="btn-primary-sm" type="button" disabled>Impor &amp; Simpan ke Database</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Libraries -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin=""></script>
+
+  <!-- Main App -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
